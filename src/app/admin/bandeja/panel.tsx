@@ -911,6 +911,11 @@ function Ficha({
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
         <DatoFicha etiqueta="Distrito">
           {ficha.distritoNombre ?? "Sin distrito asignado"}
+          {/* No hay un selector de distrito: sale del punto del mapa. El equipo
+              lo buscaba aca y no lo encontraba (D09-P034 y P035, 04/12/2026). */}
+          <span className="block text-xs" style={{ color: "var(--texto-suave)" }}>
+            Para cambiarlo, mové el punto en el mapa de “Corregir la idea”.
+          </span>
         </DatoFicha>
         <DatoFicha etiqueta="Barrio">{ficha.barrio ?? "Sin barrio"}</DatoFicha>
         <DatoFicha etiqueta="Categoría">
