@@ -338,6 +338,13 @@ const DATOS: Array<{ dato: string; caracter: string; finalidad: string; color: s
       "El formulario los trae completos desde tu cuenta de CIDITUC y los podés corregir o borrar uno. Los usa solo el equipo del programa, para contactarte por la nota de recepción que formaliza tu idea y para consultarte algo que no se entienda. No se publican, no se comparten y no se usan para ninguna otra comunicación. Se borran cuando cierra el proceso.",
   },
   {
+    dato: "Tu documento, si presentás la idea en papel",
+    caracter: "Facultativo",
+    color: "var(--color-cat-ambiental)",
+    finalidad:
+      "En el formulario de papel de las asambleas podés escribir tu DNI. Al cargarlo, el equipo no lo guarda en claro: se guarda hasheado, solo para unir la propuesta con tu registro del padrón cuando ingreses con CIDITUC. Tu domicilio y los datos de las personas de referencia que pide el papel no se cargan en el sistema: quedan en el papel, que archiva el programa.",
+  },
+  {
     dato: "Tu identidad de CIDITUC, al presentar una idea",
     caracter: "Obligatorio para presentar una idea",
     color: "var(--color-cat-ambiental)",
