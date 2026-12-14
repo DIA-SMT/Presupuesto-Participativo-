@@ -18,6 +18,7 @@
     "purgar-contactos": "tsx scripts/purgar-contactos.ts",
     "cargar-obras-2025": "tsx scripts/cargar-obras-2025.ts",
     "cargar-padron": "tsx scripts/cargar-padron.ts",
+    "cargar-nomina": "tsx scripts/cargar-nomina.ts",
     "setup": "tsx scripts/exigir-base-local.ts && npm run db:migrate && npm run etl && npm run seed",
     "test": "tsx --test scripts/tests/*.test.ts",
     "postinstall": "node scripts/copiar-maplibre.mjs"

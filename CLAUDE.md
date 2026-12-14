@@ -88,7 +88,7 @@ través de `src/lib/modelo.ts`. Leer el `README.md` para el mapa completo del pr
   `aplicar-contenido --confirmar`,
   `aplicar-geografia --aplicar`, `ver-ideas-web --borrar … --confirmar`,
   `limpiar-pruebas --confirmar`, `cargar-obras-2025 --confirmar`,
-  `cargar-padron --confirmar`) se
+  `cargar-padron --confirmar`, `cargar-nomina --confirmar`) se
   niegan a correr contra una base remota salvo con `--produccion`
   (`npm run x -- --produccion`: sin el `--` npm se queda el flag), y con el
   flag muestran el host y esperan 5 s antes de escribir. En un servidor con la
