@@ -627,3 +627,22 @@ export function planDeInterruptor(etapa: Etapa, interruptor: Interruptor): PlanD
       return { tipo: "sin-cambio", mensaje: "La votación ya estaba cerrada." };
   }
 }
+
+/**
+ * Si las mesas pueden registrar quien vota (la votacion presencial, con el
+ * padron: src/app/admin/mesa). Vale con la votacion abierta y tambien en
+ * evaluacion, porque la nomina de proyectos se termina de cargar sobre la
+ * fecha y la mesa tiene que poder probar la pantalla antes. Cerrada la
+ * votacion ya no se registra a nadie.
+ */
+export function puedeControlarMesa(etapa: Etapa): Veredicto {
+  if (etapa === "evaluacion" || etapa === "votacion") return PERMITIDO;
+  if (etapa === "ideas") {
+    return rechazo(
+      "Todavía se están presentando propuestas: el control de las mesas se usa los días de la votación.",
+    );
+  }
+  return rechazo(
+    `La votación ya cerró (el proceso está en ${nombre(etapa)}): no se registran más votantes.`,
+  );
+}

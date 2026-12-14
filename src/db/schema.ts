@@ -630,6 +630,59 @@ export const votos = pgTable(
   ],
 ).enableRLS();
 
+/**
+ * Padron con el que las mesas controlan la votacion presencial. Lo entrego la
+ * Direccion de Centros Vecinales en diciembre de 2026: es el padron electoral
+ * de la ciudad. De cada persona se guarda SOLO el hash del DNI (el mismo de
+ * `votantes`, con DNI_PEPPER) y el circuito electoral: ni el nombre, ni el
+ * domicilio, ni el sexo entran a la base. La mesa tiene el DNI fisico en la
+ * mano para ver quien es y donde vive.
+ *
+ * El circuito NO es el distrito del programa (son 47 circuitos y 20
+ * distritos): queda guardado por si el programa entrega la equivalencia.
+ * Se carga con `scripts/cargar-padron.ts`. Agregada en 0018.
+ */
+export const padron = pgTable("padron", {
+  dniHash: varchar("dni_hash", { length: 64 }).primaryKey(),
+  circuito: varchar("circuito", { length: 10 }),
+}).enableRLS();
+
+/**
+ * Quien ya voto en la votacion presencial: una fila por persona y edicion, que
+ * la mesa escribe ANTES de entregar la boleta. Es lo que impide votar dos veces
+ * o en dos distritos: el segundo intento, en cualquier mesa, rebota contra el
+ * unique y la pantalla dice en que distrito y a que hora fue el primero.
+ *
+ * No dice a quien voto (el voto es en papel y secreto) ni guarda el DNI en
+ * claro: el hash y los ultimos 3 digitos, para que la mesa confirme que tipeo
+ * bien. `enPadron = false` es alguien que no figura en el padron y la mesa
+ * dejo votar igual (extranjeros con residencia, mudanzas): queda contado
+ * aparte. No se edita ni se borra desde el panel. Agregada en 0018.
+ */
+export const constanciasDeVoto = pgTable(
+  "constancias_de_voto",
+  {
+    id: serial("id").primaryKey(),
+    edicionId: integer("edicion_id")
+      .notNull()
+      .references(() => ediciones.id, { onDelete: "restrict" }),
+    dniHash: varchar("dni_hash", { length: 64 }).notNull(),
+    dniCola: varchar("dni_cola", { length: 3 }).notNull(),
+    distritoId: integer("distrito_id")
+      .notNull()
+      .references(() => distritos.id, { onDelete: "restrict" }),
+    enPadron: boolean("en_padron").notNull(),
+    /** Quien lo registro en la mesa. El nombre queda aunque la cuenta se borre. */
+    adminId: integer("admin_id").references(() => admins.id, { onDelete: "set null" }),
+    adminNombre: text("admin_nombre").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("constancias_una_persona_un_voto").on(t.edicionId, t.dniHash),
+    index("constancias_edicion_distrito_idx").on(t.edicionId, t.distritoId),
+  ],
+).enableRLS();
+
 // ---------------------------------------------------------------------------
 // Backoffice y contenido editable
 // ---------------------------------------------------------------------------

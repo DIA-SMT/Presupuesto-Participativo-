@@ -3178,3 +3178,43 @@ export async function buscarBarriosEnIdeas(
     ideas: Number(f.ideas),
   }));
 }
+
+// ---------------------------------------------------------------------------
+// Mesas de la votacion presencial
+// ---------------------------------------------------------------------------
+
+export type ResumenDeMesas = {
+  /** Personas en el padron cargado. 0 es "todavia no se cargo". */
+  padron: number;
+  /** Cuantas personas quedaron registradas como votantes, por distrito. */
+  porDistrito: { distrito: number; votantes: number; fueraDePadron: number }[];
+};
+
+/** Lo que muestra /admin/mesa arriba del formulario: cuentas, sin personas. */
+export async function getResumenDeMesas(edicionId: number): Promise<ResumenDeMesas> {
+  // La cuenta exacta de 459 mil filas tarda; la estimada del catalogo alcanza
+  // para decir "esta cargado" y se corrige sola con el ANALYZE de la carga.
+  const [{ total }] = await consultar<{ total: number }>(sql`
+    SELECT CASE WHEN EXISTS (SELECT 1 FROM padron)
+                THEN GREATEST((SELECT reltuples::bigint FROM pg_class WHERE relname = 'padron'), 1)
+                ELSE 0 END::int AS total
+  `);
+  const filas = await consultar<{ distrito: number; votantes: number; fuera: number }>(sql`
+    SELECT d.numero::int AS distrito,
+           count(*)::int AS votantes,
+           count(*) FILTER (WHERE NOT c.en_padron)::int AS fuera
+      FROM constancias_de_voto c
+      JOIN distritos d ON d.id = c.distrito_id
+     WHERE c.edicion_id = ${edicionId}
+     GROUP BY d.numero
+     ORDER BY d.numero
+  `);
+  return {
+    padron: total,
+    porDistrito: filas.map((f) => ({
+      distrito: f.distrito,
+      votantes: f.votantes,
+      fueraDePadron: f.fuera,
+    })),
+  };
+}

@@ -68,6 +68,11 @@ través de `src/lib/modelo.ts`. Leer el `README.md` para el mapa completo del pr
 - La votación es presencial, en urnas (noviembre de 2026): el voto en línea
   está apagado con `VOTACION_ONLINE_HABILITADA` (`src/lib/votacion-presencial.ts`),
   donde también están el día de cada distrito y las sedes.
+- El control de la votacion presencial vive en `/admin/mesa`: la mesa escribe el DNI
+  y queda una fila en `constancias_de_voto` (una por persona y edicion, sin el
+  voto). El padron (`padron`) guarda solo el hash del DNI y el circuito, y se carga
+  con `scripts/cargar-padron.ts` desde un archivo `DNI;CIRCUITO`: los Excel con
+  nombre y domicilio no entran al repositorio ni a la base.
 - La limpieza de datos migrados es auditable: cualquier transformación nueva en
   el ETL debe registrarse en `notasMigracion` y en el reporte.
 
@@ -82,7 +87,8 @@ través de `src/lib/modelo.ts`. Leer el `README.md` para el mapa completo del pr
   `crear-admin`, `purgar-contactos --confirmar`, `cambiar-etapa`, `cambiar-fechas`,
   `aplicar-contenido --confirmar`,
   `aplicar-geografia --aplicar`, `ver-ideas-web --borrar … --confirmar`,
-  `limpiar-pruebas --confirmar`, `cargar-obras-2025 --confirmar`) se
+  `limpiar-pruebas --confirmar`, `cargar-obras-2025 --confirmar`,
+  `cargar-padron --confirmar`) se
   niegan a correr contra una base remota salvo con `--produccion`
   (`npm run x -- --produccion`: sin el `--` npm se queda el flag), y con el
   flag muestran el host y esperan 5 s antes de escribir. En un servidor con la

@@ -90,6 +90,8 @@ const SECCIONES: Seccion[] = [
       { href: "/admin/ediciones", texto: "Presentación y votación" },
       // Todos la ven; actualizar una obra es de moderador para arriba.
       { href: "/admin/obras", texto: "Obras" },
+      // El control del DNI en la votacion presencial (mesa/operaciones.ts).
+      { href: "/admin/mesa", texto: "Mesa de votación", soloEscritura: true },
     ],
   },
   { href: "/admin/equipo", texto: "Equipo", soloAdmin: true, pantallas: [] },
