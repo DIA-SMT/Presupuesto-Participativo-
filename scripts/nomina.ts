@@ -23,7 +23,16 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "../src/db";
 import { distritos, ediciones, ideas, revisiones } from "../src/db/schema";
 import { puedeCargarIdea } from "../src/lib/etapas";
-import { normalizarTitulo, slugificar } from "../src/lib/texto";
+import { slugificar } from "../src/lib/texto";
+
+/**
+ * El titulo oficial se guarda como viene, sin `normalizarTitulo`: esa limpieza
+ * es para lo que tipea un vecino y a la nomina le cambiaba las siglas
+ * ("Barrio ATE" quedaba "Barrio Ate").
+ */
+function tituloOficial(titulo: string): string {
+  return titulo.replace(/\s+/g, " ").trim();
+}
 
 export type OpcionDeNomina = {
   distrito: number;
@@ -62,7 +71,7 @@ function validar(nomina: Nomina) {
       throw new Error(`Distrito invalido en "${o.titulo}".`);
     }
     if (!o.titulo?.trim() || !o.propuesta?.trim()) throw new Error(`Falta titulo o propuesta (distrito ${o.distrito}).`);
-    const clave = `${o.distrito}|${normalizarTitulo(o.titulo)}`;
+    const clave = `${o.distrito}|${tituloOficial(o.titulo)}`;
     if (vistas.has(clave)) throw new Error(`Opcion repetida: ${clave}`);
     vistas.add(clave);
     for (const n of [o.ideaExistente, ...o.integradas]) {
@@ -107,7 +116,7 @@ export async function aplicarNomina(nomina: Nomina, escribir: boolean): Promise<
       for (const o of nomina.opciones) {
         const distrito = distritoDe.get(o.distrito);
         if (!distrito) throw new Error(`El distrito ${o.distrito} no esta en la base.`);
-        const titulo = normalizarTitulo(o.titulo);
+        const titulo = tituloOficial(o.titulo);
         const textos = {
           titulo,
           solucion: o.propuesta.trim(),
