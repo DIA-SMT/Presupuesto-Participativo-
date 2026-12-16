@@ -37,7 +37,7 @@ import type {
   RolAdmin,
 } from "@/db/queries";
 import { puedeCambiarIdea, type CambioDeIdea } from "@/lib/etapas";
-import { getSesionAdmin } from "@/lib/sesion";
+import { getSesionAdmin, type OpcionesSesionAdmin } from "@/lib/sesion";
 
 export type Resultado =
   | { ok: true; mensaje?: string; passwordProvisoria?: string }
@@ -47,8 +47,12 @@ export type Resultado =
 // Autorizacion
 // ---------------------------------------------------------------------------
 
-/** lector < moderador < admin. */
-export const JERARQUIA: Record<RolAdmin, number> = { lector: 0, moderador: 1, admin: 2 };
+/**
+ * lector < moderador < admin. "mesa" queda debajo de todos: no alcanza ningun
+ * minimo del panel. Ademas `getSesionAdmin` la manda a /admin/mesa antes de
+ * llegar aca, salvo en las acciones que pasan `permitirMesa`.
+ */
+export const JERARQUIA: Record<RolAdmin, number> = { mesa: -1, lector: 0, moderador: 1, admin: 2 };
 
 export type Autorizacion = {
   adminId: number;
@@ -83,7 +87,7 @@ export type Autorizacion = {
  */
 export async function exigirAdmin(
   minimo: RolAdmin,
-  opciones: { permitirPasswordProvisoria?: boolean } = {},
+  opciones: OpcionesSesionAdmin = {},
 ): Promise<Autorizacion | null> {
   const sesion = await getSesionAdmin(opciones);
   if (!sesion) return null;

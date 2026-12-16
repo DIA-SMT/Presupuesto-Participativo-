@@ -150,6 +150,32 @@ export type SesionAdmin = {
  * provisoria sin cambiar (ademas de Salir, que es una accion y no una pagina).
  */
 export const RUTA_PASSWORD_ADMIN = "/admin/password";
+/** La unica pantalla del panel de una cuenta de mesa (ademas de su contrasena). */
+export const RUTA_MESA_ADMIN = "/admin/mesa";
+
+export type OpcionesSesionAdmin = {
+  permitirPasswordProvisoria?: boolean;
+  /** Solo la mesa, la contrasena propia y el layout atienden a una cuenta de mesa. */
+  permitirMesa?: boolean;
+};
+
+/**
+ * A donde hay que mandar a esta sesion en lugar de atenderla, o null si se la
+ * atiende. Primero la contrasena provisoria (vale para todos los roles) y
+ * despues la mesa. Separada de `getSesionAdmin` para poder probarla sin un
+ * pedido de Next.
+ */
+export function desvioDeSesion(
+  sesion: Pick<SesionAdmin, "rol" | "debeCambiarPassword"> | null,
+  opciones: OpcionesSesionAdmin = {},
+): string | null {
+  if (!sesion) return null;
+  if (sesion.debeCambiarPassword && !opciones.permitirPasswordProvisoria) {
+    return RUTA_PASSWORD_ADMIN;
+  }
+  if (sesion.rol === "mesa" && !opciones.permitirMesa) return RUTA_MESA_ADMIN;
+  return null;
+}
 
 /** El token del panel, firmado. Lo usan `crearSesionAdmin` y las pruebas. */
 export async function firmarTokenAdmin(datos: DatosTokenAdmin): Promise<string> {
@@ -260,14 +286,20 @@ const sesionAdminDelPedido = cache(async (): Promise<SesionAdmin | null> =>
  * modo-prueba.ts) se traga esa redireccion y ve "sin sesion", que es lo que
  * corresponde: con la provisoria no se usa el atajo al panel ni la carga fuera
  * de etapa.
+ *
+ * Una cuenta de rol "mesa" (quien controla el DNI en la votacion presencial)
+ * no ve ni usa nada del panel: toda pagina y toda accion la mandan a
+ * /admin/mesa, salvo las que pasan `permitirMesa` (la mesa y su accion, la
+ * contrasena propia y el layout). El corte esta aca, en la unica validacion de
+ * sesion que hay, y no en cada pantalla: una pagina nueva del panel queda
+ * cerrada para la mesa sin que nadie tenga que acordarse.
  */
 export async function getSesionAdmin(
-  opciones: { permitirPasswordProvisoria?: boolean } = {},
+  opciones: OpcionesSesionAdmin = {},
 ): Promise<SesionAdmin | null> {
   const sesion = await sesionAdminDelPedido();
-  if (sesion?.debeCambiarPassword && !opciones.permitirPasswordProvisoria) {
-    redirect(RUTA_PASSWORD_ADMIN);
-  }
+  const desvio = desvioDeSesion(sesion, opciones);
+  if (desvio) redirect(desvio);
   return sesion;
 }
 

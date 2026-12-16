@@ -72,7 +72,11 @@ través de `src/lib/modelo.ts`. Leer el `README.md` para el mapa completo del pr
   y queda una fila en `constancias_de_voto` (una por persona y edicion, sin el
   voto). El padron (`padron`) guarda solo el hash del DNI y el circuito, y se carga
   con `scripts/cargar-padron.ts` desde un archivo `DNI;CIRCUITO`: los Excel con
-  nombre y domicilio no entran al repositorio ni a la base.
+  nombre y domicilio no entran al repositorio ni a la base. Quien atiende la mesa entra
+  con una cuenta de rol `mesa`: `getSesionAdmin` la manda a `/admin/mesa` desde
+  cualquier otra pagina o accion del panel, salvo las que pasan `permitirMesa`
+  (la mesa, la contrasena propia y el layout). Una pantalla nueva del panel no
+  pasa ese permiso.
 - La limpieza de datos migrados es auditable: cualquier transformación nueva en
   el ETL debe registrarse en `notasMigracion` y en el reporte.
 

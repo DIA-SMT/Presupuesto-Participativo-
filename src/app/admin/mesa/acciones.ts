@@ -4,13 +4,14 @@ import { resumenDeError } from "@/lib/errores-base";
 import { exigirAdmin } from "../comun";
 import { controlarDni, type ResultadoMesa } from "./operaciones";
 
-/** Consulta o registra un DNI en la mesa. De moderador para arriba. */
+/** Consulta o registra un DNI en la mesa: la cuenta de mesa, o de moderador para arriba. */
 export async function controlarDniEnMesa(
   _previo: ResultadoMesa | null,
   formulario: FormData,
 ): Promise<ResultadoMesa> {
-  const sesion = await exigirAdmin("moderador");
-  if (!sesion) {
+  const sesion = await exigirAdmin("mesa", { permitirMesa: true });
+  // El lector queda por encima de la mesa en la jerarquia, pero no escribe.
+  if (!sesion || sesion.rol === "lector") {
     return {
       ok: false,
       error: "Tu sesión no tiene permisos para registrar votantes. Si se cerró, volvé a ingresar.",

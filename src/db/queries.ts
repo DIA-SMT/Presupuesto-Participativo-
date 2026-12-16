@@ -2383,7 +2383,12 @@ export async function getDistritoEnPadron(
 // Equipo del backoffice
 // ---------------------------------------------------------------------------
 
-export type RolAdmin = "admin" | "moderador" | "lector";
+/**
+ * "mesa" no es un escalon mas de lector < moderador < admin: es la cuenta de
+ * quien controla el DNI en la votacion presencial, y del panel no ve ni usa
+ * nada que no sea /admin/mesa (ver `getSesionAdmin` en src/lib/sesion.ts).
+ */
+export type RolAdmin = "admin" | "moderador" | "lector" | "mesa";
 
 export type FilaAdmin = {
   id: number;

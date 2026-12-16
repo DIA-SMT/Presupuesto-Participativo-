@@ -134,6 +134,13 @@
       "when": 1797250580106,
       "tag": "0018_next_black_crow",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797434711762,
+      "tag": "0019_same_goliath",
+      "breakpoints": true
     }
   ]
 }

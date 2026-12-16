@@ -104,6 +104,12 @@ const ROLES: { valor: RolAdmin; etiqueta: string; detalle: string }[] = [
     etiqueta: "Lector",
     detalle: "Solo mira: entra al panel y consulta todo, pero no puede guardar ningún cambio.",
   },
+  {
+    valor: "mesa",
+    etiqueta: "Mesa de votación",
+    detalle:
+      "Solo controla el DNI en la votación presencial. No ve las propuestas, las estadísticas ni ninguna otra pantalla del panel.",
+  },
 ];
 
 const ETIQUETA_ACCION: Record<AccionEquipo, string> = {

@@ -12,7 +12,7 @@ export const metadata = { title: "Mesa de votación" };
 export const dynamic = "force-dynamic";
 
 export default async function Mesa() {
-  const sesion = await getSesionAdmin();
+  const sesion = await getSesionAdmin({ permitirMesa: true });
   if (!sesion) redirect("/admin/ingresar");
 
   const edicion = await getEdicionActiva();

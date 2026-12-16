@@ -206,3 +206,34 @@ test("sesionVigente compara id, estado y version", () => {
   assert.equal(sesion.sesionVigente({ adminId: 5, version: 2 }, { ...cuenta, activo: false }), false);
   assert.equal(sesion.sesionVigente({ adminId: 5, version: 2 }, null), false);
 });
+
+test("la cuenta de mesa solo se atiende donde se pide: el resto del panel la manda a su pantalla", () => {
+  const mesa = { rol: "mesa" as const, debeCambiarPassword: false };
+  // Cualquier pagina o accion del panel, que no pasa nada.
+  assert.equal(sesion.desvioDeSesion(mesa), "/admin/mesa");
+  assert.equal(sesion.desvioDeSesion(mesa, { permitirPasswordProvisoria: true }), "/admin/mesa");
+  // La mesa, su accion, la contrasena propia y el layout.
+  assert.equal(sesion.desvioDeSesion(mesa, { permitirMesa: true }), null);
+
+  // Con la provisoria, primero la contrasena, tambien para la mesa.
+  const nueva = { rol: "mesa" as const, debeCambiarPassword: true };
+  assert.equal(sesion.desvioDeSesion(nueva, { permitirMesa: true }), "/admin/password");
+  assert.equal(
+    sesion.desvioDeSesion(nueva, { permitirMesa: true, permitirPasswordProvisoria: true }),
+    null,
+  );
+
+  // Los demas roles no cambian.
+  for (const rol of ["lector", "moderador", "admin"] as const) {
+    assert.equal(sesion.desvioDeSesion({ rol, debeCambiarPassword: false }), null);
+    assert.equal(sesion.desvioDeSesion({ rol, debeCambiarPassword: true }), "/admin/password");
+  }
+  assert.equal(sesion.desvioDeSesion(null), null);
+});
+
+test("la mesa no alcanza ningun minimo del panel", async () => {
+  const { JERARQUIA } = await import("../../src/app/admin/comun");
+  for (const minimo of ["lector", "moderador", "admin"] as const) {
+    assert.ok(JERARQUIA.mesa < JERARQUIA[minimo]);
+  }
+});

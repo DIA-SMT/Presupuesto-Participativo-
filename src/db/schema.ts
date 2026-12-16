@@ -98,7 +98,7 @@ export const canalCarga = pgEnum("canal_carga", [
   "migracion",
 ]);
 
-export const rolAdmin = pgEnum("rol_admin", ["admin", "moderador", "lector"]);
+export const rolAdmin = pgEnum("rol_admin", ["admin", "moderador", "lector", "mesa"]);
 
 /**
  * Tema de una consulta al chat (tabla `chat_consultas`). Los valores salen de

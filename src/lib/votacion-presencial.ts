@@ -59,7 +59,7 @@ export const SEDES_DE_VOTACION: Readonly<
   3: { lugar: "Dirección de Defensa Civil", direccion: "Italia 2754" },
   4: {
     lugar: "Centro Vecinal Almafuerte",
-    direccion: "San Miguel esq. Pje. Calchaquí (altura Av. Rep. del Líbano 2200)",
+    direccion: "Lucas Córdoba esq. Pje. Calchaquí (altura Av. Rep. del Líbano 2200)",
   },
   5: { lugar: "Casa de la Ciudad", direccion: "Catamarca 920" },
   6: { lugar: "Complejo General Ledesma", direccion: "25 de Mayo 971" },

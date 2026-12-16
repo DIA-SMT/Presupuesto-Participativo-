@@ -251,7 +251,11 @@ export async function cambiarMiPassword(
   formulario: FormData,
 ): Promise<Resultado> {
   // La unica accion que se deja usar con la provisoria: es la que la reemplaza.
-  const sesion = await exigirAdmin("lector", { permitirPasswordProvisoria: true });
+  // Tambien la cuenta de mesa cambia su contrasena: es de cualquier rol.
+  const sesion = await exigirAdmin("mesa", {
+    permitirPasswordProvisoria: true,
+    permitirMesa: true,
+  });
   if (!sesion) return sinPermiso("lector");
 
   const actual = String(formulario.get("actual") ?? "");

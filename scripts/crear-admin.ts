@@ -35,7 +35,7 @@ import { hashearPassword } from "../src/lib/password";
 import { CuentaDeConsolaRechazada, guardarCuentaDesdeConsola } from "./cuenta-de-consola";
 import { exigirPermisoDeEscritura, sinFlagProduccion } from "./produccion";
 
-const ROLES = ["admin", "moderador", "lector"] as const;
+const ROLES = ["admin", "moderador", "lector", "mesa"] as const;
 type Rol = (typeof ROLES)[number];
 
 /** Como se lee en la consola cada fila que quedo en la bitacora. */
@@ -51,7 +51,7 @@ const QUE_SE_HIZO: Record<AccionEquipo, string> = {
 function salirConUso(mensaje: string): never {
   console.error(`\n${mensaje}`);
   console.error(
-    '\nUso: npm run crear-admin -- <correo> "<Nombre Apellido>" [admin|moderador|lector] [--produccion]\n' +
+    '\nUso: npm run crear-admin -- <correo> "<Nombre Apellido>" [admin|moderador|lector|mesa] [--produccion]\n' +
       "\nSin rol, una cuenta que ya existe conserva el suyo y una nueva nace moderador." +
       "\nLa contrasena es una provisoria al azar que se cambia en el primer ingreso." +
       "\n--produccion hace falta cuando DATABASE_URL apunta a una base remota.\n",
@@ -76,7 +76,7 @@ async function main() {
     salirConUso("Falta el nombre completo (va entre comillas si tiene espacios).");
   }
   if (rolCrudo !== undefined && !ROLES.includes(rolCrudo as Rol)) {
-    salirConUso(`Rol desconocido: "${rolCrudo}". Tiene que ser admin, moderador o lector.`);
+    salirConUso(`Rol desconocido: "${rolCrudo}". Tiene que ser admin, moderador, lector o mesa.`);
   }
   const rolPedido = (rolCrudo as Rol | undefined) ?? null;
 

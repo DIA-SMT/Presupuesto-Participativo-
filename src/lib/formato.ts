@@ -173,6 +173,7 @@ export const ETIQUETA_ROL: Record<string, string> = {
   admin: "Administrador",
   moderador: "Moderador",
   lector: "Lector",
+  mesa: "Mesa de votación",
 };
 
 /**

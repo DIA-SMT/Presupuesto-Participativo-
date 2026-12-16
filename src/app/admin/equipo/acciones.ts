@@ -25,7 +25,7 @@ import {
   restablecerPassword,
 } from "./cuentas";
 
-const ROLES = ["admin", "moderador", "lector"] as const;
+const ROLES = ["admin", "moderador", "lector", "mesa"] as const;
 
 const esquemaAdmin = z.object({
   email: z.string().trim().toLowerCase().email().max(200),

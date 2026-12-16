@@ -1,0 +1,1 @@
+ALTER TYPE "public"."rol_admin" ADD VALUE 'mesa';

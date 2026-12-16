@@ -32,7 +32,10 @@ export const dynamic = "force-dynamic";
  * el corte de un render estatico por leer cookies), que no es un error.
  */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const sesion = await getSesionAdmin({ permitirPasswordProvisoria: true }).catch(
+  const sesion = await getSesionAdmin({
+    permitirPasswordProvisoria: true,
+    permitirMesa: true,
+  }).catch(
     (causa: unknown) => {
       unstable_rethrow(causa);
       console.error("[admin] no se pudo validar la sesion del panel", causa);
@@ -52,7 +55,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       {children}
       {/* Despues de elegir la contrasena: con la provisoria, el panel todavia
           no es suyo y solo ve /admin/password. */}
-      {sesion && !sesion.debeCambiarPassword && (
+      {/* La cuenta de mesa no tiene panel que recorrer: solo su pantalla. */}
+      {sesion && !sesion.debeCambiarPassword && sesion.rol !== "mesa" && (
         <RecorridoPanel rol={sesion.rol} />
       )}
     </div>

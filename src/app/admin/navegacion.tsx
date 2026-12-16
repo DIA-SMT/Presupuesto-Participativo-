@@ -133,8 +133,12 @@ export default function CabeceraPanel({
   // Contenido y Equipo no se le ofrecen a quien no los puede usar, ni la carga
   // a quien solo lee. Esconder el enlace es cosmetico: la autorizacion real la
   // hace cada pagina y cada accion releyendo el rol de la base.
+  // La cuenta de mesa no tiene secciones: entra directo a /admin/mesa y arriba
+  // le queda solo su cuenta (Mi contraseña y Salir).
   const visible = (enlace: Enlace) =>
-    (!enlace.soloAdmin || rol === "admin") && (!enlace.soloEscritura || rol !== "lector");
+    rol !== "mesa" &&
+    (!enlace.soloAdmin || rol === "admin") &&
+    (!enlace.soloEscritura || rol !== "lector");
   const secciones = SECCIONES.filter(visible);
   const actual = secciones.find((seccion) => seccionActiva(pathname, seccion));
   const pantallas = actual?.pantallas.filter(visible) ?? [];
@@ -185,7 +189,7 @@ export default function CabeceraPanel({
         */}
         <span className="cuenta-panel-acciones">
           {/* Vuelve a abrir el recorrido guiado del panel (recorrido/recorrido.tsx). */}
-          <BotonRecorrido />
+          {rol !== "mesa" && <BotonRecorrido />}
           <Link
             href="/admin/password"
             aria-current={estaActivo(pathname, "/admin/password") ? "page" : undefined}

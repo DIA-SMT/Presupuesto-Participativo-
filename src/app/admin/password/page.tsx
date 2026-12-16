@@ -24,7 +24,7 @@ export const metadata: Metadata = {
  * conserva y sigue mostrando el mensaje de exito.
  */
 export default async function AdminPassword() {
-  const sesion = await getSesionAdmin({ permitirPasswordProvisoria: true });
+  const sesion = await getSesionAdmin({ permitirPasswordProvisoria: true, permitirMesa: true });
   if (!sesion) redirect("/admin/ingresar");
 
   const provisoria = sesion.debeCambiarPassword;
