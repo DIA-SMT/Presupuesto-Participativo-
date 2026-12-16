@@ -83,3 +83,17 @@ test("un DNI incompleto o sin distrito no consulta nada", async () => {
   assert.equal((await mesa.controlarDni({ dni: "30111222", distrito: "" }, SESION)).ok, false);
   assert.equal((await mesa.controlarDni({ dni: "30111222", distrito: "21" }, SESION)).ok, false);
 });
+
+test("cada distrito tiene su sede, su dia y el horario", async () => {
+  const { SEDES_DE_VOTACION, dondeVota, sedesEnRenglones } = await import("../../src/lib/votacion-presencial");
+  assert.equal(Object.keys(SEDES_DE_VOTACION).length, 20);
+  assert.deepEqual(dondeVota(1), {
+    lugar: "Escuela de Comercio N.º 4",
+    direccion: "Belisario Roldán 4000",
+    dia: "jueves 17 de diciembre de 2026",
+    horario: "de 8 a 18 h",
+  });
+  assert.equal(dondeVota(20)?.dia, "viernes 18 de diciembre de 2026");
+  assert.equal(dondeVota(21), null);
+  assert.equal(sedesEnRenglones().length, 20);
+});

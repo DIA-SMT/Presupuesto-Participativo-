@@ -19,6 +19,7 @@
  * Lo usan las instrucciones del modelo (src/app/api/chat/route.ts), la
  * herramienta `consultar_reglamento` y el buscador sin IA (chat-sin-ia.ts).
  */
+import { sedesEnRenglones } from "./votacion-presencial";
 import { parrafosDelReglamento } from "@/app/reglamento/cuerpo";
 import {
   getEstadisticas,
@@ -74,6 +75,8 @@ export type ContextoDelSitio = {
   /** La bajada de /votar. */
   comoVotar: string | null;
   pasosParaVotar: Explicacion[];
+  /** Un renglon por distrito: sede, direccion, dia y horario. Vacio si no hay sedes. */
+  sedesDeVotacion: string[];
   porQueNoHayMontos: string;
   reglamento: ReglamentoDelSitio;
   cronograma: Array<{ titulo: string; fechas: string; detalle: string | null }>;
@@ -135,6 +138,7 @@ export async function contextoDelSitio(edicion: Edicion): Promise<ContextoDelSit
     comoPresentar: cargado(textos["ideas-nueva-subtitulo"]),
     comoVotar: cargado(textos["votacion-subtitulo"]),
     pasosParaVotar: PASOS_PARA_VOTAR,
+    sedesDeVotacion: sedesEnRenglones(),
     porQueNoHayMontos: POR_QUE_NO_HAY_MONTOS,
     reglamento: reglamentoDe(textos),
     cronograma: hitos.map((h) => ({
@@ -242,6 +246,10 @@ export function contextoParaElModelo(contexto: ContextoDelSitio): string {
       "",
       "Cómo se vota (los pasos que publica /acerca-de):",
       ...contexto.pasosParaVotar.map((paso, i) => `${i + 1}. ${paso.titulo}: ${paso.texto}`),
+      contexto.sedesDeVotacion.length
+        ? "Dónde vota cada distrito (lo que publica /votar; se vota en la sede del distrito donde vive la persona):"
+        : "",
+      ...contexto.sedesDeVotacion,
       contexto.comoVotar ? `En /votar el sitio dice: "${contexto.comoVotar}"` : "",
     ]
       .filter((renglon) => renglon !== "")

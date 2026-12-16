@@ -14,6 +14,7 @@
  * como de esa edicion. Nunca lo completa el modelo: son datos que devuelve la
  * base.
  */
+import { dondeVota } from "./votacion-presencial";
 import type OpenAI from "openai";
 import { z } from "zod";
 import {
@@ -603,6 +604,11 @@ export async function ejecutarHerramienta(
           edicion: edicion.anio,
           etapa_de_la_edicion: etiquetaEtapa(edicion),
           barrios_de_referencia: distrito.referencia ?? "no cargados",
+          // Solo de la votacion que viene: una edicion pasada no tiene sede.
+          donde_se_vota:
+            !anioEnEnlaces && !yaVoto
+              ? (dondeVota(numero) ?? "la sede de este distrito no esta publicada")
+              : undefined,
           // Publicadas, no presentadas: las del formulario no cuentan hasta que
           // el equipo las revisa, igual que en /distritos/N.
           ideas_publicadas: distrito.ideas.length,

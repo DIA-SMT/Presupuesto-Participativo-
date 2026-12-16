@@ -10,6 +10,7 @@ import type { EtapaEdicion } from "@/db/queries";
 import { votacionTerminada } from "@/lib/ediciones";
 import { formatearRango } from "@/lib/formato";
 import {
+  HORARIO_DE_VOTACION,
   REQUISITOS_PARA_VOTAR,
   SEDES_DE_VOTACION,
   TURNOS_DE_VOTACION,
@@ -56,43 +57,48 @@ export default function VotacionPresencial({ etapa, votacionDesde, votacionHasta
           </Aviso>
         ) : null}
 
-        <Cartel tono="destacado" icono="voto" titulo="Qué día vota cada distrito">
-          <ul className="mt-3 space-y-2">
-            {TURNOS_DE_VOTACION.map((turno) => (
-              <li key={turno.fecha} className="text-sm leading-relaxed">
-                <strong>
-                  Distritos {turno.desde} a {turno.hasta}:
-                </strong>{" "}
-                <span className="first-letter:uppercase">{diaDelTurno(turno.fecha)}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-sm" style={{ color: "var(--texto-suave)" }}>
-            ¿No sabés cuál es tu distrito?{" "}
-            <Link href="/distritos" className="font-semibold underline">
-              Buscalo por tu barrio
-            </Link>
-            .
-          </p>
-        </Cartel>
+        {/* El dia y la sede juntos: lo que la persona necesita es "cuando y
+            adonde voy yo", no dos listas para cruzar. */}
+        {TURNOS_DE_VOTACION.map((turno) => {
+          const delTurno = sedes.filter((s) => s.distrito >= turno.desde && s.distrito <= turno.hasta);
+          return (
+            <Cartel
+              key={turno.fecha}
+              tono="destacado"
+              icono="voto"
+              titulo={`Distritos ${turno.desde} a ${turno.hasta}: ${diaDelTurno(turno.fecha)}, ${HORARIO_DE_VOTACION}`}
+            >
+              {delTurno.length ? (
+                <ul className="mt-3 space-y-2.5">
+                  {delTurno.map((sede) => (
+                    <li key={sede.distrito} className="text-sm leading-relaxed">
+                      <Link href={`/distritos/${sede.distrito}`} className="font-semibold underline">
+                        Distrito {sede.distrito}
+                      </Link>
+                      : {sede.lugar}
+                      <span className="block" style={{ color: "var(--texto-suave)" }}>
+                        {sede.direccion}
+                        {sede.horario ? ` · ${sede.horario}` : ""}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--texto-suave)" }}>
+                  Las sedes están a confirmar: las vamos a publicar acá apenas estén definidas.
+                </p>
+              )}
+            </Cartel>
+          );
+        })}
 
-        <Cartel tono="info" icono="info" titulo="Dónde se vota">
-          {sedes.length ? (
-            <ul className="mt-3 space-y-2">
-              {sedes.map((sede) => (
-                <li key={sede.distrito} className="text-sm leading-relaxed">
-                  <strong>Distrito {sede.distrito}:</strong> {sede.lugar}, {sede.direccion}
-                  {sede.horario ? ` · ${sede.horario}` : ""}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--texto-suave)" }}>
-              En sedes distribuidas por distrito. Las direcciones están a confirmar: las vamos a
-              publicar acá apenas estén definidas.
-            </p>
-          )}
-        </Cartel>
+        <p className="text-sm" style={{ color: "var(--texto-suave)" }}>
+          Se vota en la sede del distrito donde vivís. ¿No sabés cuál es tu distrito?{" "}
+          <Link href="/distritos" className="font-semibold underline">
+            Buscalo por tu barrio
+          </Link>
+          .
+        </p>
 
         <Cartel tono="consejo" icono="documento" titulo="Qué necesitás para votar">
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed">

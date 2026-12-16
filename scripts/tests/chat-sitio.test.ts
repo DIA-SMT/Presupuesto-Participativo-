@@ -55,6 +55,7 @@ function contexto(cambios: Partial<ContextoDelSitio> = {}): ContextoDelSitio {
     comoPresentar: "Contanos qué problema querés resolver en tu barrio.",
     comoVotar: "Tenés 1 voto disponible.",
     pasosParaVotar: PASOS_PARA_VOTAR,
+    sedesDeVotacion: [],
     porQueNoHayMontos: POR_QUE_NO_HAY_MONTOS,
     reglamento: {
       publicado: false,

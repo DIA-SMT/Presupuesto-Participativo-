@@ -12,6 +12,7 @@ import {
 import { edicionDeLaPagina, resolverEdicion, tituloConEdicion } from "@/lib/edicion-en-vista";
 import { conEdicion, ganadorPorProclamar, votacionTerminada } from "@/lib/ediciones";
 import { SIN_ETAPA_OBRA, puntoDeObra } from "@/lib/obras-en-mapa";
+import { dondeVota } from "@/lib/votacion-presencial";
 import {
   ETIQUETA_ESTADO,
   ETIQUETA_ETAPA,
@@ -53,6 +54,12 @@ export default async function PaginaDistrito({ params, searchParams }: Props) {
 
   const ganador = distrito.ganador;
   const yaVoto = votacionTerminada(edicion.etapa);
+  // La sede es de la votacion que viene: no se muestra en una edicion que ya
+  // voto ni mientras todavia se presentan propuestas.
+  const sede =
+    !anioEnEnlaces && (edicion.etapa === "evaluacion" || edicion.etapa === "votacion")
+      ? dondeVota(numero)
+      : null;
   // Ya voto pero el ganador todavia no se proclamo (se proclama de a un
   // distrito desde el panel): decir que "no tiene proyecto ganador" era falso.
   const porProclamar = !ganador && ganadorPorProclamar(edicion.etapa, distrito.conFactibles);
@@ -122,6 +129,19 @@ export default async function PaginaDistrito({ params, searchParams }: Props) {
           )}
         </div>
       </header>
+
+      {sede && (
+        <div className="mt-6 max-w-3xl">
+          <Aviso>
+            <strong>Dónde se vota en este distrito:</strong> {sede.lugar}, {sede.direccion}.{" "}
+            <span className="first-letter:uppercase">El {sede.dia}</span>, {sede.horario}. Llevá tu
+            DNI.{" "}
+            <Link href="/votar" className="font-semibold underline">
+              Cómo se vota
+            </Link>
+          </Aviso>
+        </div>
+      )}
 
       <dl className="mt-8 grid gap-3 sm:grid-cols-3">
         {/* Solo las publicadas: las del formulario entran sin publicar hasta que

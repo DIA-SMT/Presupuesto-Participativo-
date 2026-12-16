@@ -42,13 +42,75 @@ export function turnoDelDistrito(distrito: number) {
   return TURNOS_DE_VOTACION.find((t) => distrito >= t.desde && distrito <= t.hasta) ?? null;
 }
 
+/** El horario de las urnas, igual en todas las sedes y los dos dias. */
+export const HORARIO_DE_VOTACION = "de 8 a 18 h";
+
 /**
- * Las sedes de votacion de cada distrito. Vacio mientras el programa no las
- * confirme: el sitio dice "a confirmar" y no inventa direcciones.
+ * Las sedes de votacion de cada distrito. Las informo la Direccion de Centros
+ * Vecinales el 16/12/2026 (las dos piezas que difundio el municipio). Si
+ * faltara la de un distrito, el sitio dice "a confirmar" y no inventa una
+ * direccion.
  */
 export const SEDES_DE_VOTACION: Readonly<
   Record<number, { lugar: string; direccion: string; horario?: string }>
-> = {};
+> = {
+  1: { lugar: "Escuela de Comercio N.º 4", direccion: "Belisario Roldán 4000" },
+  2: { lugar: "Jardín Querubines", direccion: "Colombia 3103" },
+  3: { lugar: "Dirección de Defensa Civil", direccion: "Italia 2754" },
+  4: {
+    lugar: "Centro Vecinal Almafuerte",
+    direccion: "San Miguel esq. Pje. Calchaquí (altura Av. Rep. del Líbano 2200)",
+  },
+  5: { lugar: "Casa de la Ciudad", direccion: "Catamarca 920" },
+  6: { lugar: "Complejo General Ledesma", direccion: "25 de Mayo 971" },
+  7: { lugar: "CAC N.º 14, El Molino", direccion: "Pje. 41/8" },
+  8: { lugar: "Casa de la Cultura", direccion: "Parque 9 de Julio" },
+  9: { lugar: "Campus Educativo Ambiental Dra. Yolanda Ortiz", direccion: "Lamadrid 3700" },
+  10: { lugar: "Centro Cultural Don Bosco", direccion: "Don Bosco 1886" },
+  11: { lugar: "Palacio de los Deportes", direccion: "Parque 9 de Julio" },
+  12: { lugar: "Escuela Media Perón", direccion: "Av. Independencia 4000" },
+  13: { lugar: "CAC N.º 3, Centro Vecinal Chacras al Oeste", direccion: "Adolfo Alsina 3200" },
+  14: { lugar: "CAC N.º 11", direccion: "Larrea 1523, Barrio Victoria" },
+  15: { lugar: "CAC N.º 9, Blas V. Conrero", direccion: "Magallanes y Jujuy" },
+  16: { lugar: "Escuela Alfonsina Storni", direccion: "Ricardo Rojas al 300" },
+  17: { lugar: "CDI Vial III", direccion: "Benigno Vallejo 3800" },
+  18: { lugar: "CDI Chañaritos", direccion: "Av. Alem 3800" },
+  19: { lugar: "Complejo Hipólito Yrigoyen", direccion: "Ayacucho 2668" },
+  20: { lugar: "Complejo Libertad", direccion: "Gaspar Lasalle 650" },
+};
+
+/**
+ * Donde y cuando vota un distrito, o null si no tiene turno o su sede no esta
+ * cargada. Lo usan /votar, la pagina del distrito y Migue: los tres dicen lo
+ * mismo porque lo leen de aca.
+ */
+export function dondeVota(distrito: number): {
+  lugar: string;
+  direccion: string;
+  dia: string;
+  horario: string;
+} | null {
+  const sede = SEDES_DE_VOTACION[distrito];
+  const turno = turnoDelDistrito(distrito);
+  if (!sede || !turno) return null;
+  return {
+    lugar: sede.lugar,
+    direccion: sede.direccion,
+    dia: diaDelTurno(turno.fecha),
+    horario: sede.horario ?? HORARIO_DE_VOTACION,
+  };
+}
+
+/** Un renglon por distrito, para el contexto de Migue. */
+export function sedesEnRenglones(): string[] {
+  return Object.keys(SEDES_DE_VOTACION)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .flatMap((distrito) => {
+      const d = dondeVota(distrito);
+      return d ? [`Distrito ${distrito}: ${d.lugar}, ${d.direccion} (${d.dia}, ${d.horario})`] : [];
+    });
+}
 
 /** Lo que se lleva y lo que se acredita para votar (Ordenanza 5.027/19, art. 7). */
 export const REQUISITOS_PARA_VOTAR = [
