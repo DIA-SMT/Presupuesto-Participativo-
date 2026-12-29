@@ -107,7 +107,7 @@ export async function aplicarEscrutinio(
       const votables = filas.filter((f) => f.estado === "factible" && f.publicada);
       const porNumero = new Map(votables.map((f) => [f.numero, f]));
       const nombrados = new Set(escrutinio.distritos.flatMap((d) => d.proyectos.map((p) => p.numero)));
-      const faltan = votables.filter((f) => !nombrados.has(f.numero));
+      const faltan = votables.filter((f) => f.numero === null || !nombrados.has(f.numero));
       if (faltan.length > 0) {
         throw new Error(`El escrutinio no trae estos proyectos de la boleta: ${faltan.map((f) => `P${f.numero}`).join(", ")}`);
       }
